@@ -15,13 +15,24 @@ import {
 } from "../utils";
 import { NotFoundError } from "@/errors";
 
-export const find = async (filters: TProductFilters) =>
-  await prisma.product.findMany({
-    where: buildProductWhereClause(filters),
-    orderBy: buildProductOrderByClause(filters),
-    include: productInclude,
-    omit: { categoryId: true },
-  });
+export const find = async (filters: TProductFilters) => {
+  const { page, pageSize } = filters;
+  const where = buildProductWhereClause(filters);
+
+  const [items, total] = await Promise.all([
+    prisma.product.findMany({
+      where,
+      skip: page * pageSize,
+      take: pageSize,
+      orderBy: buildProductOrderByClause(filters),
+      include: productInclude,
+      omit: { categoryId: true },
+    }),
+    prisma.product.count({ where }),
+  ]);
+
+  return { items, total };
+};
 
 export const findById = async (id: number) => {
   const product = await prisma.product.findFirst({

@@ -7,11 +7,22 @@ import {
 } from "../validation/customers.validation";
 import { buildCustomersWhereClause } from "../utils";
 
-export const find = async (filters: TCustomerFilters) =>
-  await prisma.customer.findMany({
-    where: buildCustomersWhereClause(filters),
-    include: { address: true },
-  });
+export const find = async (filters: TCustomerFilters) => {
+  const { page, pageSize } = filters;
+  const where = buildCustomersWhereClause(filters);
+
+  const [items, total] = await Promise.all([
+    prisma.customer.findMany({
+      where,
+      skip: page * pageSize,
+      take: pageSize,
+      include: { address: true },
+    }),
+    prisma.customer.count({ where }),
+  ]);
+
+  return { items, total };
+};
 
 export const findById = async (id: number) => {
   const customer = await prisma.customer.findFirst({

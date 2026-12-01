@@ -1,8 +1,11 @@
 import { CustomerStatus, CustomerType, Gender } from "@/config/generated/enums";
+import { DEFAULT_PAGE_SIZE } from "@/constants";
 import Joi from "joi";
 import { addressSchema, TAddressPayload } from "../../users/validation/users.validation";
 
 export type TCustomerFilters = {
+  page: number;
+  pageSize: number;
   name?: string;
   email?: string;
   company?: string;
@@ -26,6 +29,8 @@ export type TCreateCustomerPayload = {
 export type TUpdateCustomerPayload = Partial<TCreateCustomerPayload>;
 
 export const customerFiltersSchema = Joi.object<TCustomerFilters>({
+  page: Joi.number().optional().default(0),
+  pageSize: Joi.number().optional().default(DEFAULT_PAGE_SIZE),
   name: Joi.string().optional(),
   email: Joi.string().optional(),
   company: Joi.string().optional(),

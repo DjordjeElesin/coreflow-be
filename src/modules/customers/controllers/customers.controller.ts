@@ -7,9 +7,14 @@ import { TCustomerFilters } from "../validation";
 
 export const getCustomers = async (req: Request, res: Response) => {
   const filters = req.validQuery as TCustomerFilters;
-  const customers = await customersService.find(filters);
+  const { items, total } = await customersService.find(filters);
 
-  sendResponse({ res, statusCode: HttpStatusCode.OK, data: customers });
+  sendResponse({
+    res,
+    statusCode: HttpStatusCode.OK,
+    data: items,
+    extras: { total, page: filters.page, pageSize: filters.pageSize },
+  });
 };
 
 export const getCustomer = async (req: Request, res: Response) => {

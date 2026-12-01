@@ -7,9 +7,14 @@ import { TProductFilters } from "../validation";
 
 export const getProducts = async (req: Request, res: Response) => {
   const filters = req.validQuery as TProductFilters;
-  const products = await productsService.find(filters);
+  const { items, total } = await productsService.find(filters);
 
-  sendResponse({ res, statusCode: HttpStatusCode.OK, data: products });
+  sendResponse({
+    res,
+    statusCode: HttpStatusCode.OK,
+    data: items,
+    extras: { total, page: filters.page, pageSize: filters.pageSize },
+  });
 };
 
 export const getProductById = async (req: Request, res: Response) => {

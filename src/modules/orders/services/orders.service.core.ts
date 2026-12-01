@@ -11,12 +11,23 @@ import { BadRequestError, NotFoundError } from "@/errors";
 import { OrderStatus } from "@/config/generated/enums";
 import { Prisma } from "@/config/generated/client";
 
-export const find = async (filters: TOrderFilters) =>
-  await prisma.order.findMany({
-    where: buildOrdersWhereClause(filters),
-    orderBy: buildOrdersOrderByClause(filters),
-    select: orderSelect,
-  });
+export const find = async (filters: TOrderFilters) => {
+  const { page, pageSize } = filters;
+  const where = buildOrdersWhereClause(filters);
+
+  const [items, total] = await Promise.all([
+    prisma.order.findMany({
+      where,
+      orderBy: buildOrdersOrderByClause(filters),
+      skip: page * pageSize,
+      take: pageSize,
+      select: orderSelect,
+    }),
+    prisma.order.count({ where }),
+  ]);
+
+  return { items, total };
+};
 
 export const findById = async <
   T extends Prisma.OrderSelect = typeof orderDetailsSelect,

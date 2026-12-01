@@ -1,4 +1,5 @@
 import { OrderStatus } from "@/config/generated/enums";
+import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { ESortOrder } from "@/types";
 import Joi from "joi";
 
@@ -10,6 +11,8 @@ type TOrdersSortBy =
   | "createdAt";
 
 export type TOrderFilters = {
+  page: number;
+  pageSize: number;
   customer?: string;
   status?: OrderStatus;
   productName?: string;
@@ -28,6 +31,8 @@ export type TCreateOrderPayload = {
 };
 
 export const orderFiltersSchema = Joi.object<TOrderFilters>({
+  page: Joi.number().optional().default(0),
+  pageSize: Joi.number().optional().default(DEFAULT_PAGE_SIZE),
   customer: Joi.string().optional(),
   status: Joi.string()
     .valid(...Object.values(OrderStatus))

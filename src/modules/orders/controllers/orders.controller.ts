@@ -8,12 +8,13 @@ import { buildOrderDetailsDTO, buildOrderDTO } from "../DTOs";
 
 export const getOrders = async (req: Request, res: Response) => {
   const filters = req.validQuery as TOrderFilters;
-  const orders = await ordersService.find(filters);
+  const { items, total } = await ordersService.find(filters);
 
   sendResponse({
     res,
     statusCode: HttpStatusCode.OK,
-    data: orders.map(buildOrderDTO),
+    data: items.map(buildOrderDTO),
+    extras: { total, page: filters.page, pageSize: filters.pageSize },
   });
 };
 
