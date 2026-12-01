@@ -10,11 +10,12 @@ import { getCurrentUser } from "@/utils/getCurrentUser";
 export const getEmployees = async (req: Request, res: Response) => {
   const filters = req.validQuery as TEmployeeFilters;
 
-  const employees = await employeesService.find(filters);
+  const { items, total } = await employeesService.find(filters);
   sendResponse({
     res,
     statusCode: HttpStatusCode.OK,
-    data: employees.map(buildEmployeeDTO),
+    data: items.map(buildEmployeeDTO),
+    extras: { total, page: filters.page, pageSize: filters.pageSize },
   });
 };
 

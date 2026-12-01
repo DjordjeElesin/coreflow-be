@@ -1,10 +1,12 @@
 import { Prisma } from "@/config/generated/client";
+import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { ESortOrder, EStockLevels } from "@/types";
 import Joi from "joi";
 
 export type TProductFilters = {
-  name?: string;
-  brand?: string;
+  page: number;
+  pageSize: number;
+  search?: string;
   categoryId?: number;
   stock?: EStockLevels;
   sortBy: "name" | "brand" | "category" | "stock";
@@ -32,8 +34,9 @@ export const productInclude = {
 } satisfies Prisma.ProductInclude;
 
 export const productFiltersSchema = Joi.object<TProductFilters>({
-  name: Joi.string().optional(),
-  brand: Joi.string().optional(),
+  page: Joi.number().optional().default(0),
+  pageSize: Joi.number().optional().default(DEFAULT_PAGE_SIZE),
+  search: Joi.string().optional(),
   categoryId: Joi.number().optional(),
   stock: Joi.string()
     .valid(...Object.values(EStockLevels))

@@ -8,11 +8,22 @@ import { buildEmployeeWhereClause } from "../utils";
 import { assertPermissionToManageUser } from "@/utils/assertPermissionToManageUser";
 import { employeeSelect } from "../DTOs/employees.DTO";
 
-export const find = async (filters: TEmployeeFilters) =>
-  prisma.employee.findMany({
-    where: buildEmployeeWhereClause(filters),
-    select: employeeSelect,
-  });
+export const find = async (filters: TEmployeeFilters) => {
+  const { page, pageSize } = filters;
+  const where = buildEmployeeWhereClause(filters);
+
+  const [items, total] = await Promise.all([
+    prisma.employee.findMany({
+      where,
+      skip: page * pageSize,
+      take: pageSize,
+      select: employeeSelect,
+    }),
+    prisma.employee.count({ where }),
+  ]);
+
+  return { items, total };
+};
 
 export const findById = async (id: number): Promise<TEmployeeDbOutput> => {
   const employee = await prisma.employee.findFirst({

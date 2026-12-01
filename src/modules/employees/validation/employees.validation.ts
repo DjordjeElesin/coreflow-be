@@ -1,4 +1,5 @@
 import { ContractType, LeaveRequestType } from "@/config/generated/enums";
+import { DEFAULT_PAGE_SIZE } from "@/constants";
 import Joi from "joi";
 import {
   TCreateUserPayload,
@@ -17,18 +18,24 @@ export type TCreateEmployeePayload = TCreateUserPayload & {
 };
 
 export type TEmployeeFilters = TUserFilters & {
+  page: number;
+  pageSize: number;
   departmentId?: number;
   positionId?: number;
   contractType?: ContractType;
 };
 
-export const employeeFiltersSchema = Joi.object<TEmployeeFilters>({
-  departmentId: Joi.number().optional(),
-  positionId: Joi.number().optional(),
-  contractType: Joi.string()
-    .valid(...Object.values(ContractType))
-    .optional(),
-}).concat(userFiltersSchema);
+export const employeeFiltersSchema = userFiltersSchema.concat(
+  Joi.object<TEmployeeFilters>({
+    page: Joi.number().optional().default(0),
+    pageSize: Joi.number().optional().default(DEFAULT_PAGE_SIZE),
+    departmentId: Joi.number().optional(),
+    positionId: Joi.number().optional(),
+    contractType: Joi.string()
+      .valid(...Object.values(ContractType))
+      .optional(),
+  }),
+);
 
 export const createEmployeeSchema = Joi.object<TCreateEmployeePayload>({
   ...userFields,

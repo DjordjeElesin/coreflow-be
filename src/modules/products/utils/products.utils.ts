@@ -11,7 +11,7 @@ const nano = customAlphabet("ABCDEFGHJKLMNPQRSTUVWXYZ23456789", 6);
 export const buildProductWhereClause = (
   filters: TProductFilters,
 ): Prisma.ProductWhereInput => {
-  const { name, brand, categoryId, stock } = filters;
+  const { search, categoryId, stock } = filters;
   const stockFilter = () => {
     if (stock === EStockLevels.IN_STOCK) return { gt: 50 };
     if (stock === EStockLevels.LOW_STOCK) return { gte: 0, lte: 20 };
@@ -19,8 +19,14 @@ export const buildProductWhereClause = (
     return undefined;
   };
   return {
-    name: name ? { contains: name, mode: "insensitive" } : undefined,
-    brand: brand ? { contains: brand, mode: "insensitive" } : undefined,
+    ...(search
+      ? {
+          OR: [
+            { name: { contains: search, mode: "insensitive" } },
+            { brand: { contains: search, mode: "insensitive" } },
+          ],
+        }
+      : {}),
     categoryId,
     stock: stockFilter(),
   };

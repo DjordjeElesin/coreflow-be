@@ -1,6 +1,8 @@
 export const MAX_LEAVE_CARRYOVER = 10;
 export const ANNUAL_LEAVE_ENTITLEMENT = 22;
 
+export const DEFAULT_PAGE_SIZE = 20;
+
 export const ERROR_MSGS = {
   authorization_required: "Authorization required.",
   no_permission_action: "You do not have permission to perform this action.",
