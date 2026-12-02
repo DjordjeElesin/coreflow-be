@@ -3,7 +3,7 @@ import cors from "cors";
 import env from "./config/env";
 import cookieParser from "cookie-parser";
 import logger from "./config/logger";
-import router from "./modules";
+import router from "./modules/router";
 import { httpLogger, routeNotFoundHandler, errorHandler } from "./middleware";
 
 const app = express();
