@@ -1,5 +1,6 @@
 import { ContractType, LeaveRequestType } from "@/config/generated/enums";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
+import { ESortOrder } from "@/types";
 import Joi from "joi";
 import {
   TCreateUserPayload,
@@ -23,6 +24,8 @@ export type TEmployeeFilters = TUserFilters & {
   departmentId?: number;
   positionId?: number;
   contractType?: ContractType;
+  sortBy: "salary" | "hireDate" | "name" | "department" | "position";
+  sortOrder: ESortOrder;
 };
 
 export const employeeFiltersSchema = userFiltersSchema.concat(
@@ -34,6 +37,14 @@ export const employeeFiltersSchema = userFiltersSchema.concat(
     contractType: Joi.string()
       .valid(...Object.values(ContractType))
       .optional(),
+    sortBy: Joi.string()
+      .valid("salary", "hireDate", "name", "department", "position")
+      .optional()
+      .default("hireDate"),
+    sortOrder: Joi.string()
+      .valid(...Object.values(ESortOrder))
+      .optional()
+      .default(ESortOrder.ASC),
   }),
 );
 
