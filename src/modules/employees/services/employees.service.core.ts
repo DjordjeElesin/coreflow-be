@@ -4,7 +4,10 @@ import { NotFoundError } from "@/errors";
 import { TAuthUser, TEmployeeDbOutput } from "@/types";
 import { TCreateEmployeePayload, TEmployeeFilters } from "../validation";
 import { buildUserCreateData } from "../../users/utils/users.utils";
-import { buildEmployeeWhereClause } from "../utils";
+import {
+  buildEmployeeOrderByClause,
+  buildEmployeeWhereClause,
+} from "../utils";
 import { assertPermissionToManageUser } from "@/utils/assertPermissionToManageUser";
 import { employeeSelect } from "../DTOs/employees.DTO";
 
@@ -15,6 +18,7 @@ export const find = async (filters: TEmployeeFilters) => {
   const [items, total] = await Promise.all([
     prisma.employee.findMany({
       where,
+      orderBy: buildEmployeeOrderByClause(filters),
       skip: page * pageSize,
       take: pageSize,
       select: employeeSelect,

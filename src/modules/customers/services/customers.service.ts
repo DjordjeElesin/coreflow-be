@@ -5,7 +5,10 @@ import {
   TCustomerFilters,
   TUpdateCustomerPayload,
 } from "../validation/customers.validation";
-import { buildCustomersWhereClause } from "../utils";
+import {
+  buildCustomersOrderByClause,
+  buildCustomersWhereClause,
+} from "../utils";
 
 export const find = async (filters: TCustomerFilters) => {
   const { page, pageSize } = filters;
@@ -14,6 +17,7 @@ export const find = async (filters: TCustomerFilters) => {
   const [items, total] = await Promise.all([
     prisma.customer.findMany({
       where,
+      orderBy: buildCustomersOrderByClause(filters),
       skip: page * pageSize,
       take: pageSize,
       include: { address: true },

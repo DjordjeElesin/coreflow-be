@@ -1,5 +1,6 @@
 import { CustomerStatus, CustomerType, Gender } from "@/config/generated/enums";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
+import { ESortOrder } from "@/types";
 import Joi from "joi";
 import { addressSchema, TAddressPayload } from "../../users/validation/users.validation";
 
@@ -11,6 +12,8 @@ export type TCustomerFilters = {
   company?: string;
   status?: CustomerStatus;
   type?: CustomerType;
+  sortBy: "name" | "company" | "createdAt";
+  sortOrder: ESortOrder;
 };
 
 export type TCreateCustomerPayload = {
@@ -40,6 +43,14 @@ export const customerFiltersSchema = Joi.object<TCustomerFilters>({
   type: Joi.string()
     .valid(...Object.values(CustomerType))
     .optional(),
+  sortBy: Joi.string()
+    .valid("name", "company", "createdAt")
+    .optional()
+    .default("createdAt"),
+  sortOrder: Joi.string()
+    .valid(...Object.values(ESortOrder))
+    .optional()
+    .default(ESortOrder.ASC),
 });
 
 export const customerFields = {
